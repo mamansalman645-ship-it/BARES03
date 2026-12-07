@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>SIWARGA Online — Pendataan Warga & Database Cloud</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --brand-900: #0f2e22;
+      --brand-800: #164232;
+      --brand-700: #1f5c45;
+      --brand-600: #2a7a5c;
+      --brand-100: #e3f1eb;
+      --brand-50: #f3faf7;
+
+      --accent-amber: #d97706;
+      --accent-amber-bg: #fef3c7;
+      --accent-blue: #2563eb;
+      --accent-blue-bg: #dbeafe;
+      --accent-rose: #e11d48;
+      --accent-rose-bg: #ffe4e6;
+      --accent-purple: #7c3aed;
+      --accent-purple-bg: #ede9fe;
+      --accent-emerald: #059669;
+      --accent-emerald-bg: #d1fae5;
+
+      --bg-canvas: #eef3f0;
+      --surface: #ffffff;
+      --surface-subtle: #f8faf9;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-soft: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 18px rgba(15, 46, 34, 0.07);
+      --shadow-lg: 0 20px 40px rgba(15, 23, 42, 0.16);
+      --radius-xl: 18px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(42, 122, 92, 0.11), transparent 42%),
+        radial-gradient(circle at 92% 8%, rgba(217, 119, 6, 0.08), transparent 36%),
+        var(--bg-canvas);
+      color: var(--text-primary);
+      padding-bottom: 96px;
+      min-height: 100vh;
+    }
+
+    .hero-header {
+      background: linear-gradient(135deg, var(--brand-900) 0%, var(--brand-800) 55%, var(--brand-700) 100%);
+      color: #ffffff;
+      padding: 18px 16px 26px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(15, 46, 34, 0.18);
+    }
+    .hero-header::after {
+      content: "";
+      position: absolute;
+      right: -50px;
+      top: -50px;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.05);
+      pointer-events: none;
+    }
+    .hero-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: relative;
+      z-index: 2;
+    }
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .hero-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .hero-subtitle {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.85);
+      font-weight: 500;
+    }
+    .hero-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fbbf24;
+    }
+    .status-pill.connected .status-dot {
+      background: #34d399;
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.3);
+    }
+    .status-pill.syncing .status-dot {
+      background: #60a5fa;
+      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.35);
+    }
+    .status-pill.error .status-dot {
+      background: #fb7185;
+      box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.3);
+    }
+    .btn-header {
+      background: #ffffff;
+      color: var(--brand-900);
+      border: none;
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: -14px auto 0;
+      padding: 0 14px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .db-banner {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-left: 4px solid var(--accent-amber);
+      border-radius: var(--radius-lg);
+      padding: 11px 14px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+    .db-banner.connected { display: none; }
+    .db-banner strong { color: var(--brand-900); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 13px 14px;
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .stat-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .stat-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--brand-900);
+      margin-top: 2px;
+      line-height: 1.15;
+    }
+    .stat-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-weight: 500;
+    }
+    .stat-badge-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .control-panel {
+      background: var(--surface);
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border-soft);
+      padding: 13px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 16px;
+      position: sticky;
+      top: 8px;
+      z-index: 25;
+    }
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .search-wrap {
+      position: relative;
+      flex: 1 1 260px;
+    }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      padding: 10px 14px 10px 36px;
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 500;
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+    }
+    .search-input:focus {
+      outline: none;
+      border-color: var(--brand-600);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(42, 122, 92, 0.14);
+    }
+    .sort-select {
+      padding: 10px 12px;
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      background: #ffffff;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .filter-chips {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      scrollbar-width: thin;
+    }
+    .chip {
+      border: 1px solid var(--border-soft);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .chip:hover { border-color: var(--brand-600); color: var(--brand-800); }
+    .chip.active {
+      background: var(--brand-800);
+      color: #ffffff;
+      border-color: var(--brand-800);
+      box-shadow: 0 3px 10px rgba(22, 66, 50, 0.22);
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-soft);
+    }
+    .btn {
+      padding: 9px 14px;
+      border-radius: var(--radius-md);
+      border: none;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--brand-800), var(--brand-600));
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(22, 66, 50, 0.22);
+    }
+    .btn-outline {
+      background: #ffffff;
+      color: var(--brand-800);
+      border: 1.5px solid var(--brand-600);
+    }
+    .btn-outline:hover { background: var(--brand-50); }
+    .btn-soft { background: #f1f5f9; color: var(--text-secondary); }
+    .btn-soft:hover { background: #e2e8f0; color: var(--text-primary); }
+    .btn-danger { background: var(--accent-rose-bg); color: var(--accent-rose); }
+    .btn-sm { padding: 6px 11px; font-size: 11.5px; border-radius: var(--radius-sm); }
+
+    .family-card {
+      background: var(--surface);
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border-soft);
+      margin-bottom: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .family-header {
+      background: linear-gradient(90deg, var(--brand-50) 0%, #f8fafc 100%);
+      padding: 11px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .family-meta-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .kk-tag { font-size: 13px; font-weight: 800; color: var(--brand-900); }
+    .member-count-pill {
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .resident-row {
+      padding: 12px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .resident-row:hover { background: #fafcfb; }
+    .resident-row:last-child { border-bottom: none; }
+
+    .res-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .av-l { background: #e0f2fe; color: #0369a1; }
+    .av-p { background: #fce7f3; color: #be185d; }
+    .av-u { background: #f1f5f9; color: #475569; }
+
+    .res-body { flex: 1; min-width: 0; }
+    .res-top-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .idx-pill {
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .kk-seq-pill {
+      background: var(--brand-100);
+      color: var(--brand-800);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .res-name { font-weight: 800; font-size: 15px; color: var(--text-primary); }
+    .res-details { font-size: 12px; color: var(--text-secondary); margin-top: 5px; line-height: 1.55; }
+    .mono-num { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--text-primary); }
+
+    .badge-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .b-kk { background: var(--accent-blue-bg); color: #1d4ed8; }
+    .b-istri { background: #fce7f3; color: #be185d; }
+    .b-anak { background: var(--accent-emerald-bg); color: #047857; }
+    .b-lain { background: #f1f5f9; color: #334155; }
+    .b-ok { background: var(--accent-emerald-bg); color: #065f46; }
+    .b-warn { background: var(--accent-amber-bg); color: #92400e; }
+    .b-alert { background: var(--accent-rose-bg); color: #9f1239; }
+    .b-info { background: var(--accent-blue-bg); color: #1e40af; }
+    .b-bansos { background: var(--accent-purple-bg); color: #5b21b6; }
+
+    .fab {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: linear-gradient(135deg, var(--brand-800), var(--brand-600));
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 20px;
+      font-size: 13.5px;
+      font-weight: 800;
+      box-shadow: 0 10px 24px rgba(15, 46, 34, 0.34);
+      cursor: pointer;
+      z-index: 35;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(3px);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 540px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--shadow-lg);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .modal-header h2 { margin: 0; font-size: 18px; font-weight: 800; color: var(--brand-900); }
+    .form-group { margin-bottom: 11px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--text-secondary); }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      background: #ffffff;
+    }
+    .form-group input:focus, .form-group select:focus {
+      outline: none;
+      border-color: var(--brand-600);
+      box-shadow: 0 0 0 3px rgba(42, 122, 92, 0.14);
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .helper-text { font-size: 11px; color: var(--text-muted); margin-top: 4px; font-weight: 600; }
+    .sql-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 11.5px;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      margin-top: 6px;
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-soft);
+      flex-wrap: wrap;
+    }
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 600px) {
+      .hero-title { font-size: 18px; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero-header">
+  <div class="hero-inner">
+    <div class="brand-lockup">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="hero-title">SIWARGA ONLINE</h1>
+        <p class="hero-subtitle">Pendataan Warga Real-Time • Otomatis Tersimpan ke Database Cloud</p>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="status-pill" id="dbStatusPill">
+        <span class="status-dot"></span>
+        <span id="dbStatusText">Mode Lokal (Belum Terhubung DB)</span>
+      </div>
+      <button type="button" class="btn-header" onclick="openDbModal()">Atur Database</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="db-banner connected" id="dbBanner" style="display:none;">
+    <div id="dbBannerText">
+      <strong>Database Cloud belum dihubungkan:</strong> Data saat ini tersimpan di browser perangkat ini. Klik <strong>Atur Database</strong> untuk menghubungkan ke Supabase agar setiap tambah/edit/hapus/impor otomatis masuk ke database online.
+    </div>
+    <button type="button" class="btn btn-outline btn-sm" id="dbBannerBtn" onclick="openDbModal()">Hubungkan Database</button>
+  </div>
+
+  <div class="stats-grid" id="statsGrid"></div>
+
+  <div class="control-panel">
+    <div class="search-row">
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+        </span>
+        <input type="text" id="searchInput" class="search-input" placeholder="Cari nama warga, 16 digit NIK, atau No KK..." oninput="renderList()" />
+      </div>
+      <select id="sortOrder" class="sort-select" onchange="saveData(); renderList();" title="Urutan tampilan">
+        <option value="FAMILY">Urut: Per Keluarga (KK)</option>
+        <option value="NAME_ASC">Urut: Nama (A - Z)</option>
+        <option value="AGE_DESC">Urut: Usia Tertua → Termuda</option>
+        <option value="AGE_ASC">Urut: Usia Termuda → Tertua</option>
+      </select>
+    </div>
+
+    <div class="filter-chips" id="filterChips">
+      <button type="button" class="chip active" data-filter="ALL" onclick="setFilter('ALL', this)">Semua Warga</button>
+      <button type="button" class="chip" data-filter="HAS_KK" onclick="setFilter('HAS_KK', this)">Kelompok KK</button>
+      <button type="button" class="chip" data-filter="NO_KK" onclick="setFilter('NO_KK', this)">Belum Ada No KK</button>
+      <button type="button" class="chip" data-filter="BAD_NIK" onclick="setFilter('BAD_NIK', this)">NIK Perlu Cek</button>
+      <button type="button" class="chip" data-filter="BANSOS" onclick="setFilter('BANSOS', this)">Penerima Bansos</button>
+      <button type="button" class="chip" data-filter="PINDAH_MENINGGAL" onclick="setFilter('PINDAH_MENINGGAL', this)">Pindah / Meninggal</button>
+    </div>
+
+    <div class="action-row">
+      <button type="button" class="btn btn-outline btn-sm" onclick="syncFromCloud(true)">Sinkronkan dari DB</button>
+      <button type="button" class="btn btn-primary" onclick="exportToExcel()">Unduh Excel (.xlsx)</button>
+      <button type="button" class="btn btn-outline" onclick="triggerImportExcel()">Impor Excel (.xlsx)</button>
+      <input type="file" id="importExcelInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleImportExcel(event)" />
+      <button type="button" class="btn btn-outline" onclick="openAddModal('')">+ Tambah Warga</button>
+      <button type="button" class="btn btn-soft" onclick="resetDefaultData()" style="margin-left:auto;">Reset Data Awal</button>
+    </div>
+  </div>
+
+  <div id="residentList"></div>
+</div>
+
+<button type="button" class="fab" onclick="openAddModal('')">+ Tambah Warga</button>
+
+<div class="modal-backdrop" id="dbModal" onclick="if(event.target===this) closeDbModal()">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2>Pengaturan Database Cloud (Supabase)</h2>
+      <button type="button" class="btn btn-soft btn-sm" onclick="closeDbModal()">Tutup</button>
+    </div>
+
+    <p style="font-size:12.5px; color:var(--text-secondary); margin-top:0; line-height:1.55;">
+      Gunakan proyek gratis di <strong>supabase.com</strong> agar setiap data yang ditambah, diedit, dihapus, atau diimpor otomatis tersimpan ke database online.
+    </p>
+
+    <div class="form-group">
+      <label>Supabase Project URL</label>
+      <input type="text" id="cfgSupabaseUrl" placeholder="https://xxxxxxxxxxxx.supabase.co" />
+    </div>
+
+    <div class="form-group">
+      <label>Supabase Anon / Publishable Key</label>
+      <input type="text" id="cfgSupabaseKey" placeholder="sb_publishable_... atau eyJhbGciOi..." />
+    </div>
+
+    <div class="form-group">
+      <label>Nama Tabel</label>
+      <input type="text" id="cfgTableName" placeholder="warga" />
+    </div>
+
+    <div class="form-group">
+      <label>1. SQL Buat Tabel (Salin & Jalankan di SQL Editor Supabase)</label>
+      <div class="sql-box" id="sqlScriptBox">-- Jalankan SQL ini di SQL Editor Supabase (https://supabase.com/dashboard)
+create table if not exists public.warga (
+  id bigint generated by default as identity primary key,
+  nama text not null,
+  nik text default '',
+  hubungan text default '',
+  no_kk text default '',
+  tgl_lahir text default '',
+  jk text default '',
+  kawin text default '',
+  bansos text default '',
+  keterangan text default 'Aktif',
+  updated_at timestamptz default now()
+);
+
+alter table public.warga enable row level security;
+
+drop policy if exists "Public read warga" on public.warga;
+create policy "Public read warga" on public.warga for select using (true);
+
+drop policy if exists "Public insert warga" on public.warga;
+create policy "Public insert warga" on public.warga for insert with check (true);
+
+drop policy if exists "Public update warga" on public.warga;
+create policy "Public update warga" on public.warga for update using (true) with check (true);
+
+drop policy if exists "Public delete warga" on public.warga;
+create policy "Public delete warga" on public.warga for delete using (true);
+
+create index if not exists idx_warga_no_kk on public.warga (no_kk);
+create index if not exists idx_warga_nik on public.warga (nik);</div>
+      <button type="button" class="btn btn-soft btn-sm" style="margin-top:6px;" onclick="copySqlScript()">Salin SQL</button>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-danger btn-sm" onclick="disconnectCloudDb()" style="margin-right:auto;">Putuskan DB</button>
+      <button type="button" class="btn btn-outline" onclick="pushAllToCloud()">Unggah Semua Data ke DB</button>
+      <button type="button" class="btn btn-primary" onclick="saveAndConnectDb()">Simpan & Hubungkan</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="formModal" onclick="if(event.target===this) closeModal()">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2 id="modalTitle">Edit Data Warga</h2>
+      <button type="button" class="btn btn-soft btn-sm" onclick="closeModal()">Tutup</button>
+    </div>
+    <input type="hidden" id="editIndex" />
+    <input type="hidden" id="editDbId" />
+
+    <div class="form-group">
+      <label>Nama Lengkap *</label>
+      <input type="text" id="fNama" placeholder="Contoh: CECEP SAMSUDIN" />
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>NIK (16 Digit)</label>
+        <input type="text" id="fNik" inputmode="numeric" maxlength="16" placeholder="320309..." oninput="autoFillFromNik()" />
+        <div class="helper-text" id="nikHint">Otomatis cek 16 digit</div>
+      </div>
+      <div class="form-group">
+        <label>No KK (16 Digit)</label>
+        <input type="text" id="fNoKk" inputmode="numeric" maxlength="16" placeholder="320309..." />
+        <div class="helper-text" id="kkHint">Samakan untuk 1 keluarga</div>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Hubungan dalam Keluarga</label>
+        <select id="fHubungan">
+          <option value="">-- Pilih --</option>
+          <option value="Kepala Keluarga">Kepala Keluarga</option>
+          <option value="Istri">Istri</option>
+          <option value="Anak">Anak</option>
+          <option value="Famili Lain">Famili Lain</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Jenis Kelamin</label>
+        <select id="fJk">
+          <option value="">-- Pilih --</option>
+          <option value="L">Laki-laki (L)</option>
+          <option value="P">Perempuan (P)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Tanggal Lahir</label>
+        <input type="date" id="fTglLahir" onchange="updateAgePreview()" />
+      </div>
+      <div class="form-group">
+        <label>Usia Otomatis</label>
+        <input type="text" id="fUsiaPreview" readonly style="background:#f1f5f9; color:#334155;" value="-" />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Status Perkawinan</label>
+        <select id="fKawin">
+          <option value="">-- Pilih --</option>
+          <option value="Belum Kawin">Belum Kawin</option>
+          <option value="Kawin">Kawin</option>
+          <option value="Cerai Hidup">Cerai Hidup</option>
+          <option value="Cerai Mati">Cerai Mati</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Penerima Bansos</label>
+        <select id="fBansos">
+          <option value="">-- Belum Didata --</option>
+          <option value="Tidak Menerima">Tidak Menerima</option>
+          <option value="PKH">PKH</option>
+          <option value="BPNT">BPNT</option>
+          <option value="PKH + BPNT">PKH + BPNT</option>
+          <option value="BLT Dana Desa">BLT Dana Desa</option>
+          <option value="PBI-JK (KIS)">PBI-JK (KIS)</option>
+          <option value="PIP">PIP</option>
+          <option value="Bansos Lainnya">Bansos Lainnya</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Keterangan / Status Kependudukan</label>
+      <input type="text" id="fKeterangan" list="ketList" placeholder="Aktif / Pindah / Meninggal..." />
+      <datalist id="ketList">
+        <option value="Aktif"></option>
+        <option value="Pindah"></option>
+        <option value="Meninggal"></option>
+        <option value="Warga Baru"></option>
+        <option value="Data Ganda"></option>
+      </datalist>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-danger" id="btnDelete" onclick="deleteResident()" style="margin-right:auto; display:none;">Hapus</button>
+      <button type="button" class="btn btn-soft" onclick="closeModal()">Batal</button>
+      <button type="button" class="btn btn-primary" onclick="saveResident()">Simpan ke Database</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'siwarga_data_web_v3';
+  const DB_CFG_KEY = 'siwarga_supabase_cfg_v1';
+  const INITIAL_DATA = [{"id": 1, "nama": "SINTIA RIRIN", "nik": "3203015706950003", "hubungan": "Kepala Keluarga", "no_kk": "3203090103220003", "tgl_lahir": "1995-06-27", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 2, "nama": "SYANIRA ARUMI WAFIATULAINI", "nik": "3203095310220001", "hubungan": "Anak", "no_kk": "3203090103220003", "tgl_lahir": "2022-10-13", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 3, "nama": "CECEP SAMSUDIN", "nik": "3203123011940003", "hubungan": "Kepala Keluarga", "no_kk": "3203090106160002", "tgl_lahir": "1994-11-30", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 4, "nama": "ENENG SONDARI", "nik": "3203094110960008", "hubungan": "Istri", "no_kk": "3203090106160002", "tgl_lahir": "1997-08-16", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 5, "nama": "M. SURYA RAMADAN", "nik": "3203092106160001", "hubungan": "Anak", "no_kk": "3203090106160002", "tgl_lahir": "2016-06-21", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 6, "nama": "MUHAMAD ZAKY SAPUTRA", "nik": "3203090509180002", "hubungan": "Anak", "no_kk": "3203090106160002", "tgl_lahir": "2018-09-05", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 7, "nama": "AKILA NURLATIFAH", "nik": "3203094809220006", "hubungan": "Anak", "no_kk": "3203090106160002", "tgl_lahir": "2022-09-08", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 8, "nama": "MUHAMAD AZMI ALFATIH", "nik": "3203092803240004", "hubungan": "Anak", "no_kk": "3203090106160002", "tgl_lahir": "2024-03-28", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 9, "nama": "DEDI SUPENDI", "nik": "3203090405860013", "hubungan": "Kepala Keluarga", "no_kk": "3203090212120043", "tgl_lahir": "1986-05-04", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 10, "nama": "TINA ANTIKA", "nik": "3205144107060356", "hubungan": "Istri", "no_kk": "3203090212120043", "tgl_lahir": "2001-04-21", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 11, "nama": "MUHAMAD CANDRA WINATA", "nik": "3203092106220001", "hubungan": "Anak", "no_kk": "3203090212120043", "tgl_lahir": "2022-06-21", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 12, "nama": "HERMAN", "nik": "3203091204750006", "hubungan": "Kepala Keluarga", "no_kk": "3203090408110011", "tgl_lahir": "1975-04-12", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 13, "nama": "ITA", "nik": "3203095807810003", "hubungan": "Istri", "no_kk": "3203090408110011", "tgl_lahir": "1981-07-18", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 14, "nama": "MULYANA", "nik": "3203091402110004", "hubungan": "Anak", "no_kk": "3203090408110011", "tgl_lahir": "2011-02-14", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 15, "nama": "ODANG", "nik": "3203090706640007", "hubungan": "Kepala Keluarga", "no_kk": "3203090809110005", "tgl_lahir": "1964-06-07", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 16, "nama": "PUPU", "nik": "3203095012740001", "hubungan": "Istri", "no_kk": "3203090809110005", "tgl_lahir": "1974-12-10", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 17, "nama": "SINDI LESTARI", "nik": "3203096612110001", "hubungan": "Anak", "no_kk": "3203090809110005", "tgl_lahir": "2011-12-26", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 18, "nama": "ENCU SAEPUDIN", "nik": "3203092206700004", "hubungan": "Kepala Keluarga", "no_kk": "3203091204120005", "tgl_lahir": "1970-06-22", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 19, "nama": "NINING YUNINGSIH", "nik": "3203095109790003", "hubungan": "Istri", "no_kk": "3203091204120005", "tgl_lahir": "1979-09-11", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 20, "nama": "DENIS MAULANA", "nik": "3203090810010011", "hubungan": "Anak", "no_kk": "3203091204120005", "tgl_lahir": "2001-10-08", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 21, "nama": "AIIFA ZHIADATUNISA", "nik": "3203095703120002", "hubungan": "Anak", "no_kk": "3203091204120005", "tgl_lahir": "2012-03-17", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 22, "nama": "UUS USMAN", "nik": "3203040405840006", "hubungan": "Kepala Keluarga", "no_kk": "3203091311180009", "tgl_lahir": "1984-05-04", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 23, "nama": "RATNA", "nik": "3203094308830003", "hubungan": "Istri", "no_kk": "3203091311180009", "tgl_lahir": "1983-05-03", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 24, "nama": "SAKILA PUTRI AZAHRA", "nik": "3203044407130001", "hubungan": "Anak", "no_kk": "3203091311180009", "tgl_lahir": "2013-07-04", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 25, "nama": "RANIAH MARIYATUL KIBTIYAH", "nik": "3203096211220002", "hubungan": "Anak", "no_kk": "3203091311180009", "tgl_lahir": "2022-11-22", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 26, "nama": "AGUS SUTIAWAN", "nik": "3203092608840006", "hubungan": "Kepala Keluarga", "no_kk": "3203091708120023", "tgl_lahir": "1984-08-26", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 27, "nama": "TINA SUMIATI", "nik": "3203094808860011", "hubungan": "Istri", "no_kk": "3203091708120023", "tgl_lahir": "1986-08-08", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 28, "nama": "REHAN SETIAWAN", "nik": "3203092301080003", "hubungan": "Anak", "no_kk": "3203091708120023", "tgl_lahir": "2008-01-23", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 29, "nama": "NUR RAISYA", "nik": "3203096110140001", "hubungan": "Anak", "no_kk": "3203091708120023", "tgl_lahir": "2014-10-21", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 30, "nama": "AGNIA NUR AIRA", "nik": "3203094302230002", "hubungan": "Anak", "no_kk": "3203091708120023", "tgl_lahir": "2023-02-03", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 31, "nama": "SUGIWA", "nik": "3203090204840018", "hubungan": "Kepala Keluarga", "no_kk": "3203091708120026", "tgl_lahir": "1984-04-02", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 32, "nama": "TITIN MARYATIN", "nik": "3203095505860004", "hubungan": "Istri", "no_kk": "3203091708120026", "tgl_lahir": "1986-05-15", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 33, "nama": "SABIR RIANSAH", "nik": "3203091403090004", "hubungan": "Anak", "no_kk": "3203091708120026", "tgl_lahir": "2009-03-14", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 34, "nama": "MUHAMAD ZULFI SUGIH SAPUTRA", "nik": "3203090806120004", "hubungan": "Anak", "no_kk": "3203091708120026", "tgl_lahir": "2012-06-08", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 35, "nama": "SAKIRA NURHAVISAH", "nik": "3203094804190001", "hubungan": "Anak", "no_kk": "3203091708120026", "tgl_lahir": "2019-04-08", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 36, "nama": "AZKIA AZAHRA", "nik": "3203096006250001", "hubungan": "Anak", "no_kk": "3203091708120026", "tgl_lahir": "2025-05-20", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 37, "nama": "DEDE SOPIAN", "nik": "3203091206920008", "hubungan": "Kepala Keluarga", "no_kk": "3203091711053121", "tgl_lahir": "1992-06-12", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 38, "nama": "NANAY HIDAYAT", "nik": "3203090606750008", "hubungan": "Kepala Keluarga", "no_kk": "3203091711053944", "tgl_lahir": "1975-06-06", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 39, "nama": "MARTINI", "nik": "3203094403800007", "hubungan": "Istri", "no_kk": "3203091711053944", "tgl_lahir": "1980-03-04", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 40, "nama": "ANISA NURUL HIDAYAT", "nik": "3203094908990007", "hubungan": "Anak", "no_kk": "3203091711053944", "tgl_lahir": "1999-09-20", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 41, "nama": "ENTANG TARYANA", "nik": "3203091202730009", "hubungan": "Kepala Keluarga", "no_kk": "3203091711053956", "tgl_lahir": "1973-09-21", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 42, "nama": "KOMALA", "nik": "3203094609750004", "hubungan": "Istri", "no_kk": "3203091711053956", "tgl_lahir": "1976-02-12", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 43, "nama": "ERFIN", "nik": "3203091607040003", "hubungan": "Anak", "no_kk": "3203091711053956", "tgl_lahir": "2001-11-16", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 44, "nama": "LIRA FIRNA", "nik": "3203095611110002", "hubungan": "Anak", "no_kk": "3203091711053956", "tgl_lahir": "2004-07-16", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 45, "nama": "OLEH", "nik": "3203090503450005", "hubungan": "Kepala Keluarga", "no_kk": "3203091711059249", "tgl_lahir": "1945-03-05", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 46, "nama": "YOYOH ROHAYAH", "nik": "3203094107590061", "hubungan": "Istri", "no_kk": "3203091711059249", "tgl_lahir": "1959-07-01", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 47, "nama": "BAGUS JUNAEDI", "nik": "3203090501880008", "hubungan": "Anak", "no_kk": "3203091711059249", "tgl_lahir": "1988-01-05", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 48, "nama": "CECEP MUHAMMAD", "nik": "3203092004960005", "hubungan": "Anak", "no_kk": "3203091711059249", "tgl_lahir": "1996-08-13", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 49, "nama": "DENDI YUSUP", "nik": "3203092609990001", "hubungan": "Anak", "no_kk": "3203091711059249", "tgl_lahir": "1999-09-26", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 50, "nama": "M. ARIS SAHLAN", "nik": "3203090104020034", "hubungan": "Kepala Keluarga", "no_kk": "3203091810220004", "tgl_lahir": "2002-04-01", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 51, "nama": "KARISMAWATI", "nik": "3203096707020011", "hubungan": "Istri", "no_kk": "3203091810220004", "tgl_lahir": "2002-07-27", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 52, "nama": "ARSY ALMAHIRA", "nik": "3203095105230001", "hubungan": "Anak", "no_kk": "3203091810220004", "tgl_lahir": "2023-05-11", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 53, "nama": "MAMAD", "nik": "3203091802600003", "hubungan": "Kepala Keluarga", "no_kk": "3203091905110026", "tgl_lahir": "1960-02-18", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 54, "nama": "ITI", "nik": "3203094101680032", "hubungan": "Istri", "no_kk": "3203091905110026", "tgl_lahir": "1967-06-15", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 55, "nama": "DADANG RISKANDAR", "nik": "3203091103760012", "hubungan": "Kepala Keluarga", "no_kk": "3203092111110034", "tgl_lahir": "1976-03-11", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 56, "nama": "SITI AINAH", "nik": "3203095110790004", "hubungan": "Istri", "no_kk": "3203092111110034", "tgl_lahir": "1979-10-11", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 57, "nama": "MAYANG ARUM LESTARI", "nik": "3203095805130003", "hubungan": "Anak", "no_kk": "3203092111110034", "tgl_lahir": "2013-05-18", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 58, "nama": "DIAN SUPRIATNA", "nik": "3203041004930007", "hubungan": "Kepala Keluarga", "no_kk": "3203092505180006", "tgl_lahir": "1993-04-10", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 59, "nama": "NEULIS", "nik": "3203094801970006", "hubungan": "Istri", "no_kk": "3203092505180006", "tgl_lahir": "1997-01-08", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 60, "nama": "SELMI NURASIAH PUTRI", "nik": "3203095005180002", "hubungan": "Anak", "no_kk": "3203092505180006", "tgl_lahir": "2018-05-10", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 61, "nama": "M. ALPARISI", "nik": "3203502908258363", "hubungan": "Anak", "no_kk": "3203092505180006", "tgl_lahir": "2025-08-29", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 62, "nama": "MUHAMAD SANDI HASANUDIN", "nik": "3203091103010017", "hubungan": "Kepala Keluarga", "no_kk": "3203092511250007", "tgl_lahir": "2001-03-11", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 63, "nama": "SITI SARAH MUTIARA AZZAHRA", "nik": "3203096109020008", "hubungan": "Istri", "no_kk": "3203092511250007", "tgl_lahir": "2002-09-21", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 64, "nama": "YAZID ALBUSTOMI", "nik": "3217080806820022", "hubungan": "Kepala Keluarga", "no_kk": "3203092708190003", "tgl_lahir": "1982-06-08", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 65, "nama": "YANI MARYANI", "nik": "3217084304870027", "hubungan": "Istri", "no_kk": "3203092708190003", "tgl_lahir": "1987-04-03", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 66, "nama": "ILHAM HAMZAH ALBUSTOMI", "nik": "3217081811110001", "hubungan": "Anak", "no_kk": "3203092708190003", "tgl_lahir": "2011-11-18", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 67, "nama": "MUHAMAD NAWAWI ALBUSTOMI", "nik": "3217083009150003", "hubungan": "Anak", "no_kk": "3203092708190003", "tgl_lahir": "2015-09-30", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 68, "nama": "AFIFAH MUHTAR ALBUSTOMI", "nik": "3203095408230001", "hubungan": "Anak", "no_kk": "3203092708190003", "tgl_lahir": "2023-08-14", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 69, "nama": "SENDI NURWAHID", "nik": "3203091708000022", "hubungan": "Kepala Keluarga", "no_kk": "3203092805120003", "tgl_lahir": "2000-08-17", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 70, "nama": "IIS AISAH", "nik": "3203094604810018", "hubungan": "Istri", "no_kk": "3203092805120003", "tgl_lahir": "1981-04-06", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 71, "nama": "MUHAMAD DAPIK", "nik": "3203093005140005", "hubungan": "Anak", "no_kk": "3203092805120003", "tgl_lahir": "2014-05-30", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 72, "nama": "SALIM", "nik": "3203092611650002", "hubungan": "Kepala Keluarga", "no_kk": "32020", "tgl_lahir": "1965-11-26", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 73, "nama": "JAMILAH", "nik": "3203096302680002", "hubungan": "Istri", "no_kk": "32020", "tgl_lahir": "1968-02-23", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 74, "nama": "SALMAN", "nik": "3203090705770002", "hubungan": "Anak", "no_kk": "32020", "tgl_lahir": "1977-05-07", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 75, "nama": "SITI PATONAH", "nik": "3203095010790012", "hubungan": "Anak", "no_kk": "32020", "tgl_lahir": "1979-10-10", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 76, "nama": "MOCH RIZKY RIDWAN ALAWI", "nik": "3203090501030008", "hubungan": "Anak", "no_kk": "32020", "tgl_lahir": "2003-01-05", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 77, "nama": "RIKI", "nik": "3203092012050003", "hubungan": "Anak", "no_kk": "32020", "tgl_lahir": "2005-12-20", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 78, "nama": "ABDUL AZIZ ALGIFARI", "nik": "3203090101070011", "hubungan": "Anak", "no_kk": "32020", "tgl_lahir": "2007-01-01", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 79, "nama": "MIFTAH", "nik": "3203091108780011", "hubungan": "Kepala Keluarga", "no_kk": "320309090908110005", "tgl_lahir": "1978-08-11", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 80, "nama": "SITI AISAH", "nik": "3203094111870008", "hubungan": "Istri", "no_kk": "320309090908110005", "tgl_lahir": "1987-11-01", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 81, "nama": "M ARI MUJAHID", "nik": "3203092211080003", "hubungan": "Anak", "no_kk": "320309090908110005", "tgl_lahir": "2008-11-22", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 82, "nama": "M RASID ALFARIJI", "nik": "3203092811130001", "hubungan": "Anak", "no_kk": "320309090908110005", "tgl_lahir": "2013-11-28", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 83, "nama": "M MUMTAJ DZIAURROHMAN", "nik": "3203093107220003", "hubungan": "Anak", "no_kk": "320309090908110005", "tgl_lahir": "2022-07-31", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 84, "nama": "JAJANG NAJMUDIN SANUSI", "nik": "32020", "hubungan": "Kepala Keluarga", "no_kk": "32030910077120020", "tgl_lahir": "1988-02-01", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 85, "nama": "SITI AISAH", "nik": "3203094907890008", "hubungan": "Istri", "no_kk": "32030910077120020", "tgl_lahir": "1988-07-08", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 86, "nama": "NAURA FATIMATUZZAHRA", "nik": "3203094512120002", "hubungan": "Anak", "no_kk": "32030910077120020", "tgl_lahir": "2012-12-06", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 87, "nama": "QISTI AINUL MARDIYAH", "nik": "3203095209180001", "hubungan": "Anak", "no_kk": "32030910077120020", "tgl_lahir": "2018-09-12", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 88, "nama": "MUHAMAD DHIYAR ABDULAZIZ MUNAJAT", "nik": "3203091611230003", "hubungan": "Anak", "no_kk": "32030910077120020", "tgl_lahir": "2023-11-08", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 89, "nama": "MUHAMAD RIYADH ABDULAZIZ MUNAJAT", "nik": "3203091611230004", "hubungan": "Anak", "no_kk": "32030910077120020", "tgl_lahir": "2023-11-08", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 90, "nama": "SYAMSUL RIZAL KURNIAWAN", "nik": "3503092712980002", "hubungan": "Kepala Keluarga", "no_kk": "320309210322000", "tgl_lahir": "1998-11-27", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 91, "nama": "LISNAWATI", "nik": "3203094506000015", "hubungan": "Istri", "no_kk": "320309210322000", "tgl_lahir": "2000-06-05", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 92, "nama": "MUHAMAD SYAHAR RASYID ASSYDIQ", "nik": "3203092207220002", "hubungan": "Anak", "no_kk": "320309210322000", "tgl_lahir": "2022-07-22", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 93, "nama": "MUHAMAD SYAHIR RASYID ASSYDIQ", "nik": "3203092207220003", "hubungan": "Anak", "no_kk": "320309210322000", "tgl_lahir": "2022-07-22", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 94, "nama": "GUNTUR EPRIAN", "nik": "3203311704970005", "hubungan": "Kepala Keluarga", "no_kk": "320309703220005", "tgl_lahir": "1997-04-17", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 95, "nama": "SISKA AISYAH", "nik": "3203096604020003", "hubungan": "Istri", "no_kk": "320309703220005", "tgl_lahir": "2002-04-26", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 96, "nama": "MUHAMAD AZMI MAULIDAN", "nik": "3203092009230002", "hubungan": "Anak", "no_kk": "320309703220005", "tgl_lahir": "2023-09-20", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 97, "nama": "NENAH", "nik": "3203094807500002", "hubungan": "", "no_kk": "", "tgl_lahir": "1950-07-08", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 98, "nama": "NANA", "nik": "3203090507540003", "hubungan": "", "no_kk": "", "tgl_lahir": "1954-07-05", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 99, "nama": "SOPIAH", "nik": "3203094507540001", "hubungan": "", "no_kk": "", "tgl_lahir": "1954-07-05", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 100, "nama": "SODIKIN", "nik": "3203090602560002", "hubungan": "", "no_kk": "", "tgl_lahir": "1956-02-06", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 101, "nama": "PIPIH", "nik": "3203094307560002", "hubungan": "", "no_kk": "", "tgl_lahir": "1956-07-03", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 102, "nama": "JUMALI", "nik": "3203090107580168", "hubungan": "", "no_kk": "", "tgl_lahir": "1958-07-01", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 103, "nama": "AAH", "nik": "3203095804600004", "hubungan": "", "no_kk": "", "tgl_lahir": "1958-10-27", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 104, "nama": "ONDI SETIANDI", "nik": "3203090712580003", "hubungan": "", "no_kk": "", "tgl_lahir": "1958-12-07", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 105, "nama": "APID", "nik": "3203090104590004", "hubungan": "", "no_kk": "", "tgl_lahir": "1959-04-01", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 106, "nama": "MAMAT", "nik": "3203090107590056", "hubungan": "", "no_kk": "", "tgl_lahir": "1959-05-20", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 107, "nama": "YOYO", "nik": "3203090602600006", "hubungan": "", "no_kk": "", "tgl_lahir": "1960-02-06", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 108, "nama": "ODI", "nik": "320309271560002", "hubungan": "", "no_kk": "", "tgl_lahir": "1960-07-12", "jk": "", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 109, "nama": "ROHATI", "nik": "3203094711600008", "hubungan": "", "no_kk": "", "tgl_lahir": "1960-11-07", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 110, "nama": "ROHANAH", "nik": "3203094708610002", "hubungan": "", "no_kk": "", "tgl_lahir": "1961-08-07", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 111, "nama": "PAAH", "nik": "320309480662001", "hubungan": "", "no_kk": "", "tgl_lahir": "1962-06-08", "jk": "", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 112, "nama": "KOKO", "nik": "3203090802630002", "hubungan": "", "no_kk": "", "tgl_lahir": "1963-02-08", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 113, "nama": "IPOH", "nik": "3203094107530196", "hubungan": "", "no_kk": "", "tgl_lahir": "1963-07-01", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 114, "nama": "UUS", "nik": "3203034909630008", "hubungan": "", "no_kk": "", "tgl_lahir": "1963-09-19", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 115, "nama": "ENDANG PANDI", "nik": "3203091003640007", "hubungan": "", "no_kk": "", "tgl_lahir": "1964-03-10", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 116, "nama": "JAJA", "nik": "3203090402650016", "hubungan": "", "no_kk": "", "tgl_lahir": "1965-02-04", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 117, "nama": "KOKOM KOMARIAH", "nik": "3203095204650006", "hubungan": "", "no_kk": "", "tgl_lahir": "1965-04-12", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 118, "nama": "HIDAYAT", "nik": "3203091504650006", "hubungan": "", "no_kk": "", "tgl_lahir": "1965-04-15", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 119, "nama": "YAYAH", "nik": "3203094906350003", "hubungan": "", "no_kk": "", "tgl_lahir": "1965-06-09", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 120, "nama": "ENTIN SURTINI", "nik": "3203094702660003", "hubungan": "", "no_kk": "", "tgl_lahir": "1966-02-07", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 121, "nama": "ENDOH", "nik": "3203096211660002", "hubungan": "", "no_kk": "", "tgl_lahir": "1966-11-22", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 122, "nama": "AWAN SETIAWAN", "nik": "3503090306670007", "hubungan": "", "no_kk": "", "tgl_lahir": "1967-06-03", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 123, "nama": "JAKARIA", "nik": "3203091406670006", "hubungan": "", "no_kk": "", "tgl_lahir": "1967-06-14", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 124, "nama": "ICAH", "nik": "3203096106670002", "hubungan": "", "no_kk": "", "tgl_lahir": "1967-06-21", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 125, "nama": "IYAR", "nik": "3203094107670108", "hubungan": "", "no_kk": "", "tgl_lahir": "1967-07-01", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 126, "nama": "SUHAYA", "nik": "3203090106670022", "hubungan": "", "no_kk": "", "tgl_lahir": "1967-11-02", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 127, "nama": "MASITOH", "nik": "3203094301680008", "hubungan": "", "no_kk": "", "tgl_lahir": "1968-01-03", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 128, "nama": "AMAH", "nik": "3203094311680002", "hubungan": "", "no_kk": "", "tgl_lahir": "1968-11-03", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 129, "nama": "AMIH", "nik": "320309421260002", "hubungan": "", "no_kk": "", "tgl_lahir": "1969-12-02", "jk": "", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 130, "nama": "SUKAESIH", "nik": "32020", "hubungan": "", "no_kk": "", "tgl_lahir": "1970-01-22", "jk": "", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 131, "nama": "LELIS WAQIAH", "nik": "3203024205700015", "hubungan": "", "no_kk": "", "tgl_lahir": "1970-05-02", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 132, "nama": "UJANG SAEPUDIN", "nik": "3203090203700009", "hubungan": "", "no_kk": "", "tgl_lahir": "1970-12-31", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 133, "nama": "PIAH", "nik": "3203094703720004", "hubungan": "", "no_kk": "", "tgl_lahir": "1972-03-07", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 134, "nama": "AYI ABDURAHMAN", "nik": "3203091008720011", "hubungan": "", "no_kk": "", "tgl_lahir": "1972-08-10", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 135, "nama": "DEDI MULYADI", "nik": "32019", "hubungan": "", "no_kk": "", "tgl_lahir": "1972-11-02", "jk": "", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 136, "nama": "MISA,AH", "nik": "3203096101730003", "hubungan": "", "no_kk": "", "tgl_lahir": "1973-01-21", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 137, "nama": "BULDAN", "nik": "3203090106730006", "hubungan": "", "no_kk": "", "tgl_lahir": "1973-06-01", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 138, "nama": "ENANG", "nik": "3203090107730193", "hubungan": "", "no_kk": "", "tgl_lahir": "1973-07-01", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 139, "nama": "IKIN", "nik": "3203091107730006", "hubungan": "", "no_kk": "", "tgl_lahir": "1973-07-11", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 140, "nama": "ONIH", "nik": "3203094608650007", "hubungan": "", "no_kk": "", "tgl_lahir": "1973-08-04", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 141, "nama": "ROHAETI", "nik": "3203095109730008", "hubungan": "", "no_kk": "", "tgl_lahir": "1973-09-11", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 142, "nama": "ETI NURHAYATI", "nik": "3203094102740015", "hubungan": "", "no_kk": "", "tgl_lahir": "1974-02-01", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 143, "nama": "APONG", "nik": "3203095706760004", "hubungan": "", "no_kk": "", "tgl_lahir": "1976-06-17", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 144, "nama": "EHA", "nik": "3203095010760012", "hubungan": "", "no_kk": "", "tgl_lahir": "1976-10-10", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 145, "nama": "BIAH", "nik": "3203095204770006", "hubungan": "", "no_kk": "", "tgl_lahir": "1977-04-12", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 146, "nama": "RAHMAT", "nik": "3203090306770006", "hubungan": "", "no_kk": "", "tgl_lahir": "1977-06-03", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 147, "nama": "ACE MULYADI", "nik": "3203091206780008", "hubungan": "", "no_kk": "", "tgl_lahir": "1978-06-12", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 148, "nama": "YUSUP HERIYANTO", "nik": "3203210407780008", "hubungan": "", "no_kk": "", "tgl_lahir": "1978-07-04", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 149, "nama": "UUS SUDRAJAT", "nik": "3203091508790003", "hubungan": "", "no_kk": "", "tgl_lahir": "1979-08-15", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 150, "nama": "DEDI", "nik": "3203090204800001", "hubungan": "", "no_kk": "", "tgl_lahir": "1980-04-02", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 151, "nama": "JAENAL MUTAKIN", "nik": "3203040506780013", "hubungan": "", "no_kk": "", "tgl_lahir": "1980-05-24", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 152, "nama": "BAHRUDIN", "nik": "3203280808800029", "hubungan": "", "no_kk": "", "tgl_lahir": "1980-08-08", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 153, "nama": "CECENG", "nik": "3203090201810005", "hubungan": "", "no_kk": "", "tgl_lahir": "1981-01-02", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 154, "nama": "CUCUM SUMIATI", "nik": "3203095601810002", "hubungan": "", "no_kk": "", "tgl_lahir": "1981-01-16", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 155, "nama": "JUJUN JUNAEDI", "nik": "3203091502810002", "hubungan": "", "no_kk": "", "tgl_lahir": "1981-02-05", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 156, "nama": "ROSIDIN", "nik": "3203090803810003", "hubungan": "", "no_kk": "", "tgl_lahir": "1981-03-08", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 157, "nama": "SRI ASTUTI", "nik": "3203045803810003", "hubungan": "", "no_kk": "", "tgl_lahir": "1981-03-18", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 158, "nama": "SUSAN SRI HASTUTI", "nik": "3203214708810001", "hubungan": "", "no_kk": "", "tgl_lahir": "1981-05-07", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 159, "nama": "RIKA RAHIM", "nik": "3203094306820015", "hubungan": "", "no_kk": "", "tgl_lahir": "1982-06-03", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 160, "nama": "YATI SUMYATI", "nik": "3203094808820012", "hubungan": "", "no_kk": "", "tgl_lahir": "1982-08-08", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 161, "nama": "ENENG ROSTIATI", "nik": "3203095008820018", "hubungan": "", "no_kk": "", "tgl_lahir": "1982-08-10", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 162, "nama": "DURAHMAN", "nik": "3203092312820003", "hubungan": "", "no_kk": "", "tgl_lahir": "1982-12-23", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 163, "nama": "SRI SUMINARTI", "nik": "3203094403830015", "hubungan": "", "no_kk": "", "tgl_lahir": "1983-03-04", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 164, "nama": "JAJANG NURJAMAN", "nik": "3203091103830021", "hubungan": "", "no_kk": "", "tgl_lahir": "1983-03-11", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 165, "nama": "SITI SYARIPAH", "nik": "3203094911830002", "hubungan": "", "no_kk": "", "tgl_lahir": "1983-11-09", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 166, "nama": "YEYEP SAEPUDIN", "nik": "3203090806840006", "hubungan": "", "no_kk": "", "tgl_lahir": "1984-06-08", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 167, "nama": "EDI", "nik": "3203090107840207", "hubungan": "", "no_kk": "", "tgl_lahir": "1984-07-01", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 168, "nama": "NURMALA AMELIA", "nik": "3203094308840006", "hubungan": "", "no_kk": "", "tgl_lahir": "1984-08-03", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 169, "nama": "DWI JANUAR", "nik": "3201122001850005", "hubungan": "", "no_kk": "", "tgl_lahir": "1985-01-20", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 170, "nama": "SITI HASANAH", "nik": "3203094505850031", "hubungan": "", "no_kk": "", "tgl_lahir": "1985-05-05", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 171, "nama": "LIA SURTINI", "nik": "3203095008850011", "hubungan": "", "no_kk": "", "tgl_lahir": "1985-08-10", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 172, "nama": "HENI NURMALA", "nik": "3203094107860105", "hubungan": "", "no_kk": "", "tgl_lahir": "1986-09-17", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 173, "nama": "SARIPUDIN", "nik": "3203090103870021", "hubungan": "", "no_kk": "", "tgl_lahir": "1987-03-01", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 174, "nama": "NENAH HARYATI", "nik": "3203095907870001", "hubungan": "", "no_kk": "", "tgl_lahir": "1987-07-19", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 175, "nama": "WAWAN GUNAWAN", "nik": "3203090603880006", "hubungan": "", "no_kk": "", "tgl_lahir": "1988-03-06", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 176, "nama": "UCE", "nik": "3203091011880004", "hubungan": "", "no_kk": "", "tgl_lahir": "1988-11-10", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 177, "nama": "IDA ROYANI", "nik": "3203094506900009", "hubungan": "", "no_kk": "", "tgl_lahir": "1989-05-09", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 178, "nama": "IDANG SUKANDAR", "nik": "3203092406890002", "hubungan": "", "no_kk": "", "tgl_lahir": "1989-06-24", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 179, "nama": "ELIS ANISA", "nik": "32019", "hubungan": "", "no_kk": "", "tgl_lahir": "1989-07-10", "jk": "", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 180, "nama": "KARTIKA", "nik": "", "hubungan": "", "no_kk": "", "tgl_lahir": "1990-07-04", "jk": "", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 181, "nama": "NINA NURAENI", "nik": "3217084411900011", "hubungan": "", "no_kk": "", "tgl_lahir": "1990-11-04", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 182, "nama": "ENI SUMARNI S. PD", "nik": "3203095607910015", "hubungan": "", "no_kk": "", "tgl_lahir": "1991-06-15", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 183, "nama": "ASEP SAEPUDIN", "nik": "3203090101920039", "hubungan": "", "no_kk": "", "tgl_lahir": "1992-01-01", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 184, "nama": "DIKI TAMAMI NURSAID", "nik": "3203090806920007", "hubungan": "", "no_kk": "", "tgl_lahir": "1992-06-08", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 185, "nama": "UJANG SUMARNA", "nik": "3203090106930015", "hubungan": "", "no_kk": "", "tgl_lahir": "1993-06-01", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 186, "nama": "YAYAT SUPRIATNA", "nik": "3203090706930012", "hubungan": "", "no_kk": "", "tgl_lahir": "1993-06-07", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 187, "nama": "IIS SARIPAH", "nik": "3206314710930004", "hubungan": "", "no_kk": "", "tgl_lahir": "1993-10-07", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 188, "nama": "DEPI ANJAYANI", "nik": "3203095112930003", "hubungan": "", "no_kk": "", "tgl_lahir": "1993-12-11", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 189, "nama": "YUYU RAHAYU", "nik": "3203091107950005", "hubungan": "", "no_kk": "", "tgl_lahir": "1994-01-05", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 190, "nama": "NINA", "nik": "3203074107940229", "hubungan": "", "no_kk": "", "tgl_lahir": "1994-07-01", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 191, "nama": "M. ICHSAN SODIK", "nik": "3203090309840006", "hubungan": "", "no_kk": "", "tgl_lahir": "1994-08-03", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 192, "nama": "LILIS SULISTIANI", "nik": "3215186203950005", "hubungan": "", "no_kk": "", "tgl_lahir": "1995-03-22", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 193, "nama": "ENENG CICI", "nik": "3203037105960003", "hubungan": "", "no_kk": "", "tgl_lahir": "1996-05-31", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 194, "nama": "ANDRIYANA", "nik": "3203092410960007", "hubungan": "", "no_kk": "", "tgl_lahir": "1996-10-24", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 195, "nama": "WIWIN WINDANINGSIH", "nik": "3206354806960001", "hubungan": "", "no_kk": "", "tgl_lahir": "1997-06-22", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 196, "nama": "ASRUL NASRUDIN", "nik": "3203091703990011", "hubungan": "", "no_kk": "", "tgl_lahir": "1998-03-17", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 197, "nama": "SITI MARYAMA", "nik": "3203095707980011", "hubungan": "", "no_kk": "", "tgl_lahir": "1998-07-17", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 198, "nama": "SYARIPUDIN", "nik": "3203091708980008", "hubungan": "", "no_kk": "", "tgl_lahir": "1998-07-17", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 199, "nama": "RIA LESTARI", "nik": "3203094611980004", "hubungan": "", "no_kk": "", "tgl_lahir": "1998-11-06", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 200, "nama": "FIKRI ADHANI", "nik": "3203092007980002", "hubungan": "", "no_kk": "", "tgl_lahir": "1999-06-20", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 201, "nama": "YUNUS", "nik": "3203091309990009", "hubungan": "", "no_kk": "", "tgl_lahir": "1999-09-13", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 202, "nama": "DEDE MASRIPAH", "nik": "3203075105000006", "hubungan": "", "no_kk": "", "tgl_lahir": "2000-05-11", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 203, "nama": "MILA FARHANA", "nik": "32031261050000007", "hubungan": "", "no_kk": "", "tgl_lahir": "2000-05-21", "jk": "", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 204, "nama": "MILA PARHANA", "nik": "3203126105000007", "hubungan": "", "no_kk": "", "tgl_lahir": "2000-05-21", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 205, "nama": "RANTI RIYANTI", "nik": "3203084706000004", "hubungan": "", "no_kk": "", "tgl_lahir": "2000-06-07", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 206, "nama": "DEDE SAPRUDIN", "nik": "3203091708000021", "hubungan": "", "no_kk": "", "tgl_lahir": "2000-08-17", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 207, "nama": "MAESAROH", "nik": "3203096809000007", "hubungan": "", "no_kk": "", "tgl_lahir": "2000-09-28", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 208, "nama": "SOPIAN MALIK", "nik": "3203091110000008", "hubungan": "", "no_kk": "", "tgl_lahir": "2000-10-11", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 209, "nama": "SUTISNA", "nik": "3203090211000008", "hubungan": "", "no_kk": "", "tgl_lahir": "2000-11-02", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 210, "nama": "MAYANG RENGGENIS", "nik": "3202326811000001", "hubungan": "", "no_kk": "", "tgl_lahir": "2000-11-28", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 211, "nama": "SUSANTI", "nik": "3203094203000018", "hubungan": "", "no_kk": "", "tgl_lahir": "2000-12-03", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 212, "nama": "YULI ROHAETI AYU SAADAH", "nik": "3203095407010009", "hubungan": "", "no_kk": "", "tgl_lahir": "2001-07-14", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 213, "nama": "SILVI SEPTIANI", "nik": "3203106109010012", "hubungan": "", "no_kk": "", "tgl_lahir": "2001-09-21", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 214, "nama": "ABDUL FAHMI MAULANA", "nik": "3203090112010015", "hubungan": "", "no_kk": "", "tgl_lahir": "2001-12-24", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 215, "nama": "ANJAYA", "nik": "3203091204020013", "hubungan": "", "no_kk": "", "tgl_lahir": "2002-04-12", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 216, "nama": "SAMSUL", "nik": "3203090101030043", "hubungan": "", "no_kk": "", "tgl_lahir": "2003-01-01", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 217, "nama": "RIJAL JAMLUDIN", "nik": "3203093001030004", "hubungan": "", "no_kk": "", "tgl_lahir": "2003-01-03", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 218, "nama": "M. RAFLI MAULANA", "nik": "3203211506040002", "hubungan": "", "no_kk": "", "tgl_lahir": "2003-06-15", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 219, "nama": "AI NURFATIMAH ZAHRA", "nik": "3203095602040002", "hubungan": "", "no_kk": "", "tgl_lahir": "2004-02-16", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 220, "nama": "SITI ROBIAH", "nik": "3203095003040005", "hubungan": "", "no_kk": "", "tgl_lahir": "2004-03-10", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 221, "nama": "DELIS APRIANTI", "nik": "3203095004040004", "hubungan": "", "no_kk": "", "tgl_lahir": "2004-04-20", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 222, "nama": "DELIS APRIANTI", "nik": "3203096004040004", "hubungan": "", "no_kk": "", "tgl_lahir": "2004-04-20", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 223, "nama": "AGUNG SETIAWAN", "nik": "3203091508040014", "hubungan": "", "no_kk": "", "tgl_lahir": "2004-08-15", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 224, "nama": "HESTI", "nik": "3203096002050002", "hubungan": "", "no_kk": "", "tgl_lahir": "2005-02-20", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 225, "nama": "MASRUDIN", "nik": "3203090303050004", "hubungan": "", "no_kk": "", "tgl_lahir": "2005-03-03", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 226, "nama": "ANDINI", "nik": "3203096203050001", "hubungan": "", "no_kk": "", "tgl_lahir": "2005-03-22", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 227, "nama": "REGI PRAYOGA", "nik": "3203091002050002", "hubungan": "", "no_kk": "", "tgl_lahir": "2005-05-10", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 228, "nama": "RIZAL MS", "nik": "3203091708050005", "hubungan": "", "no_kk": "", "tgl_lahir": "2005-08-17", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 229, "nama": "NANANG SAEPULOH", "nik": "3203092511050007", "hubungan": "", "no_kk": "", "tgl_lahir": "2005-11-25", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 230, "nama": "SILVA RISMAWATI", "nik": "3203094312050004", "hubungan": "", "no_kk": "", "tgl_lahir": "2005-12-03", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 231, "nama": "SELI RAHMAWATI", "nik": "3203094706060004", "hubungan": "", "no_kk": "", "tgl_lahir": "2006-06-07", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 232, "nama": "AKBAR SOLEHUDIN", "nik": "3203090109060005", "hubungan": "", "no_kk": "", "tgl_lahir": "2006-09-01", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 233, "nama": "ANDI HILMAN RIZIK", "nik": "3203092909050002", "hubungan": "", "no_kk": "", "tgl_lahir": "2006-09-29", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 234, "nama": "AENI NURHIDAYAH", "nik": "3203091107950005", "hubungan": "", "no_kk": "", "tgl_lahir": "2007-02-05", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 235, "nama": "M. HASANUDIN", "nik": "3203091403070004", "hubungan": "", "no_kk": "", "tgl_lahir": "2007-03-14", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 236, "nama": "MISBAHUDIN", "nik": "3203091804070001", "hubungan": "", "no_kk": "", "tgl_lahir": "2007-04-18", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 237, "nama": "REVA SEPTIA NURAINI", "nik": "3203094509070002", "hubungan": "", "no_kk": "", "tgl_lahir": "2007-09-05", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 238, "nama": "AZHARI ANSORI", "nik": "3203091611070002", "hubungan": "", "no_kk": "", "tgl_lahir": "2007-11-16", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 239, "nama": "MELA AZIZAH", "nik": "3203096003080004", "hubungan": "", "no_kk": "", "tgl_lahir": "2008-03-20", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 240, "nama": "SITI ALMALIKA", "nik": "3203095007090005", "hubungan": "", "no_kk": "", "tgl_lahir": "2008-07-10", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 241, "nama": "RAMDAN SETIAWAN PUTRA", "nik": "3203091509080001", "hubungan": "", "no_kk": "", "tgl_lahir": "2008-09-15", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 242, "nama": "M. DAVA MAULANA", "nik": "2303210303090003", "hubungan": "", "no_kk": "", "tgl_lahir": "2009-03-03", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 243, "nama": "RIKI MULYANA", "nik": "3203092404090003", "hubungan": "", "no_kk": "", "tgl_lahir": "2009-04-24", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 244, "nama": "M FAISAL", "nik": "3203091908100004", "hubungan": "", "no_kk": "", "tgl_lahir": "2009-08-19", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 245, "nama": "ALDY PERMANA", "nik": "32020", "hubungan": "", "no_kk": "", "tgl_lahir": "2009-10-06", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 246, "nama": "NOVITA AWALIASARI", "nik": "3203285011090005", "hubungan": "", "no_kk": "", "tgl_lahir": "2009-11-10", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 247, "nama": "M RIDWAN", "nik": "3203091206070003", "hubungan": "", "no_kk": "", "tgl_lahir": "2010-06-28", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 248, "nama": "SITI AISYAH", "nik": "3203096805100002", "hubungan": "", "no_kk": "", "tgl_lahir": "2010-06-28", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 249, "nama": "MELI KHOERUNISA", "nik": "3203097108100002", "hubungan": "", "no_kk": "", "tgl_lahir": "2010-08-31", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 250, "nama": "SITI NURAENI", "nik": "3203094304110001", "hubungan": "", "no_kk": "", "tgl_lahir": "2011-04-03", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 251, "nama": "SUCI AULIA", "nik": "3203045005110004", "hubungan": "", "no_kk": "", "tgl_lahir": "2011-05-10", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 252, "nama": "RAMDAN MAULANA", "nik": "3203092809110004", "hubungan": "", "no_kk": "", "tgl_lahir": "2011-09-28", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 253, "nama": "NURMA MAULIDAH", "nik": "3203094802120005", "hubungan": "", "no_kk": "", "tgl_lahir": "2012-02-08", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 254, "nama": "MARWAH ANGGRAENI", "nik": "3203096712120005", "hubungan": "", "no_kk": "", "tgl_lahir": "2012-12-27", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 255, "nama": "MUHAMAD IQBAL SAPUTRA", "nik": "3203092312130004", "hubungan": "", "no_kk": "", "tgl_lahir": "2013-12-23", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 256, "nama": "M FAJAR SODIK", "nik": "3203095011000014", "hubungan": "", "no_kk": "", "tgl_lahir": "2014-04-02", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 257, "nama": "SEKAR KAMILA", "nik": "3203096310140003", "hubungan": "", "no_kk": "", "tgl_lahir": "2014-10-23", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 258, "nama": "M. PAUZI PADURAHMAN", "nik": "3203090602150003", "hubungan": "", "no_kk": "", "tgl_lahir": "2015-02-06", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 259, "nama": "MUHAMAD RUSTANDI", "nik": "3203091903160003", "hubungan": "", "no_kk": "", "tgl_lahir": "2016-03-19", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 260, "nama": "NADILA SALSA", "nik": "3203094208160001", "hubungan": "", "no_kk": "", "tgl_lahir": "2016-06-02", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 261, "nama": "M.ARKANA SUKANDAR", "nik": "3203092706160004", "hubungan": "", "no_kk": "", "tgl_lahir": "2016-06-27", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 262, "nama": "ARSYFA HASNA SABILA", "nik": "3215185801170001", "hubungan": "", "no_kk": "", "tgl_lahir": "2017-01-18", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 263, "nama": "SILVIANA FEBRIANTI", "nik": "3203096502170001", "hubungan": "", "no_kk": "", "tgl_lahir": "2017-02-25", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 264, "nama": "SYBNA YUMMNA NALADHIPA", "nik": "3203096305170001", "hubungan": "", "no_kk": "", "tgl_lahir": "2017-05-23", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 265, "nama": "ALMEERA SABHIRA NAZEEFA MULYADI", "nik": "3203096806170002", "hubungan": "", "no_kk": "", "tgl_lahir": "2017-06-28", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 266, "nama": "NABILA AZZAHRA", "nik": "3203094508170001", "hubungan": "", "no_kk": "", "tgl_lahir": "2017-08-05", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 267, "nama": "RAMA AKBAR ALHAZ", "nik": "3203093008170004", "hubungan": "", "no_kk": "", "tgl_lahir": "2017-08-30", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 268, "nama": "ANISA AULIA SARIF", "nik": "3203094612140003", "hubungan": "", "no_kk": "", "tgl_lahir": "2017-12-06", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 269, "nama": "MUHAMAD NAZRIL AL FAQIH", "nik": "3203092608180001", "hubungan": "", "no_kk": "", "tgl_lahir": "2018-08-26", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 270, "nama": "HASNA PAKRIYATUL AZIZAH", "nik": "3203096110180001", "hubungan": "", "no_kk": "", "tgl_lahir": "2018-10-21", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 271, "nama": "ARSY PUTRI HANAFY", "nik": "3203096607210002", "hubungan": "", "no_kk": "", "tgl_lahir": "2021-07-26", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 272, "nama": "AMANDA RAFANIA ZHARIFA", "nik": "3203094309200001", "hubungan": "", "no_kk": "", "tgl_lahir": "2021-09-03", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 273, "nama": "DIKA TAMAMIL MUJIB", "nik": "3203091012210001", "hubungan": "", "no_kk": "", "tgl_lahir": "2021-12-10", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 274, "nama": "GHAIDAN SALSABILA NURIARIF", "nik": "3203096202020009", "hubungan": "", "no_kk": "", "tgl_lahir": "2022-02-22", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 275, "nama": "SAFANA AQILATUNNISA", "nik": "3203094608220001", "hubungan": "", "no_kk": "", "tgl_lahir": "2022-08-06", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 276, "nama": "ARSYAHKA PUTRA HANAFI", "nik": "3203091911220003", "hubungan": "", "no_kk": "", "tgl_lahir": "2022-11-19", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 277, "nama": "KYOMI KAYLULA MECCA", "nik": "3203096811220001", "hubungan": "", "no_kk": "", "tgl_lahir": "2022-11-28", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 278, "nama": "MUHAMAD FAIZ ALFARIZKI", "nik": "3203092612220002", "hubungan": "", "no_kk": "", "tgl_lahir": "2022-12-26", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 279, "nama": "MUHAMAD FIRMANSYAH", "nik": "3203092501230001", "hubungan": "", "no_kk": "", "tgl_lahir": "2023-01-25", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 280, "nama": "SEIKHA MAHRA", "nik": "3203096305230004", "hubungan": "", "no_kk": "", "tgl_lahir": "2023-05-23", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 281, "nama": "KHANZA MAULIA BILQIS", "nik": "3203096605230003", "hubungan": "", "no_kk": "", "tgl_lahir": "2023-05-26", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 282, "nama": "MUHAMMAD HASBI ALKAFI", "nik": "3203091808230001", "hubungan": "", "no_kk": "", "tgl_lahir": "2023-08-18", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 283, "nama": "GHAFTAN JANUAR PUTRA", "nik": "3203091810230002", "hubungan": "", "no_kk": "", "tgl_lahir": "2023-10-18", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 284, "nama": "SYAHIRA NURPRATAMA", "nik": "3203095111230001", "hubungan": "", "no_kk": "", "tgl_lahir": "2023-11-11", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 285, "nama": "MUHAMAD ALI JAUHAR BAHIR", "nik": "3203091611230002", "hubungan": "", "no_kk": "", "tgl_lahir": "2023-11-16", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 286, "nama": "NAZLIA SANKATU FAQIHA", "nik": "3203096211230004", "hubungan": "", "no_kk": "", "tgl_lahir": "2023-11-22", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 287, "nama": "MUHAMMAD ZAFAR SIDIQ", "nik": "3203092608240003", "hubungan": "", "no_kk": "", "tgl_lahir": "2024-08-26", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 288, "nama": "MUHAMAD ARSYAD HAMJAH", "nik": "3203091312240001", "hubungan": "", "no_kk": "", "tgl_lahir": "2024-12-13", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 289, "nama": "MUHAMAD SHAKEEL ZAYN", "nik": "3203092903250091", "hubungan": "", "no_kk": "", "tgl_lahir": "2025-03-29", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 290, "nama": "KENJIO KAUISARRASKY", "nik": "3203500306266811", "hubungan": "", "no_kk": "", "tgl_lahir": "2026-06-03", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 291, "nama": "DODI EPENDI", "nik": "", "hubungan": "", "no_kk": "", "tgl_lahir": "", "jk": "", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 292, "nama": "H. AHMAD", "nik": "", "hubungan": "", "no_kk": "", "tgl_lahir": "", "jk": "", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 293, "nama": "HIDAYAT", "nik": "", "hubungan": "", "no_kk": "", "tgl_lahir": "", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 294, "nama": "JAMILAH", "nik": "", "hubungan": "", "no_kk": "", "tgl_lahir": "", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 295, "nama": "MUHAMAD ALIF", "nik": "", "hubungan": "", "no_kk": "", "tgl_lahir": "", "jk": "", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 296, "nama": "SITI MARYAM", "nik": "3203096206480001", "hubungan": "", "no_kk": "", "tgl_lahir": "", "jk": "P", "kawin": "", "bansos": "", "keterangan": "Aktif"}, {"id": 297, "nama": "UJANG", "nik": "", "hubungan": "", "no_kk": "", "tgl_lahir": "", "jk": "L", "kawin": "", "bansos": "", "keterangan": "Aktif"}];
+
+  let residents = [];
+  let currentFilter = 'ALL';
+  let dbConfig = {
+    url: 'https://dfyveouclzqxumbumflx.supabase.co',
+    key: 'sb_publishable_p1a-NIQhcPs9R9UWG4WRAw_U-pQyXT8',
+    table: 'warga'
+  };
+
+  const DEFAULT_DB_CONFIG = {
+    url: 'https://dfyveouclzqxumbumflx.supabase.co',
+    key: 'sb_publishable_p1a-NIQhcPs9R9UWG4WRAw_U-pQyXT8',
+    table: 'warga'
+  };
+
+  function loadDbConfig() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(DB_CFG_KEY) || '{}');
+      dbConfig = {
+        url: (saved.url || DEFAULT_DB_CONFIG.url).trim().replace(/\/+$/, ''),
+        key: (saved.key || DEFAULT_DB_CONFIG.key).trim(),
+        table: (saved.table || DEFAULT_DB_CONFIG.table).trim() || 'warga'
+      };
+    } catch (e) {
+      dbConfig = { ...DEFAULT_DB_CONFIG };
+    }
+    updateDbUi();
+  }
+
+  function isCloudEnabled() {
+    return Boolean(dbConfig.url && dbConfig.key && dbConfig.table);
+  }
+
+  function updateDbUi(stateOverride, customMsg) {
+    const pill = document.getElementById('dbStatusPill');
+    const text = document.getElementById('dbStatusText');
+    const banner = document.getElementById('dbBanner');
+    const bannerText = document.getElementById('dbBannerText');
+
+    pill.classList.remove('connected', 'syncing', 'error');
+    banner.classList.remove('connected');
+
+    if (stateOverride === 'syncing') {
+      pill.classList.add('syncing');
+      text.innerText = customMsg || 'Menyinkronkan ke Database...';
+      return;
+    }
+    if (stateOverride === 'error') {
+      pill.classList.add('error');
+      text.innerText = customMsg || 'Gagal Konek DB (Pakai Cache Lokal)';
+      return;
+    }
+
+    if (isCloudEnabled()) {
+      pill.classList.add('connected');
+      text.innerText = `Terhubung DB (${dbConfig.table})`;
+      banner.classList.add('connected');
+      banner.style.display = 'none';
+    } else {
+      banner.style.display = 'flex';
+      text.innerText = 'Mode Lokal (Belum Terhubung DB)';
+      bannerText.innerHTML = `<strong>Database Cloud belum dihubungkan:</strong> Data saat ini tersimpan di browser ini. Klik <strong>Atur Database</strong> agar otomatis masuk ke database online.`;
+    }
+  }
+
+  function restHeaders() {
+    return {
+      'apikey': dbConfig.key,
+      'Authorization': `Bearer ${dbConfig.key}`,
+      'Content-Type': 'application/json',
+      'Prefer': 'return=representation'
+    };
+  }
+
+  function restEndpoint(query = '') {
+    return `${dbConfig.url}/rest/v1/${encodeURIComponent(dbConfig.table)}${query}`;
+  }
+
+  function openDbModal() {
+    document.getElementById('cfgSupabaseUrl').value = dbConfig.url || '';
+    document.getElementById('cfgSupabaseKey').value = dbConfig.key || '';
+    document.getElementById('cfgTableName').value = dbConfig.table || 'warga';
+    document.getElementById('dbModal').classList.add('open');
+  }
+
+  function closeDbModal() {
+    document.getElementById('dbModal').classList.remove('open');
+  }
+
+  function copySqlScript() {
+    const txt = document.getElementById('sqlScriptBox').innerText;
+    navigator.clipboard.writeText(txt).then(() => {
+      alert('SQL berhasil disalin! Silakan tempel di SQL Editor Supabase lalu klik Run.');
+    });
+  }
+
+  async function saveAndConnectDb() {
+    const url = document.getElementById('cfgSupabaseUrl').value.trim().replace(/\/+$/, '');
+    const key = document.getElementById('cfgSupabaseKey').value.trim();
+    const table = (document.getElementById('cfgTableName').value.trim() || 'warga');
+
+    if (!url || !key) {
+      alert('Isi Supabase Project URL dan Anon Key terlebih dahulu.');
+      return;
+    }
+
+    dbConfig = { url, key, table };
+    localStorage.setItem(DB_CFG_KEY, JSON.stringify(dbConfig));
+    updateDbUi('syncing', 'Menguji koneksi database...');
+
+    try {
+      const res = await fetch(restEndpoint('?select=id&limit=1'), { headers: restHeaders() });
+      if (!res.ok) {
+        const errTxt = await res.text();
+        throw new Error(`HTTP ${res.status}: ${errTxt}`);
+      }
+      const rows = await res.json();
+      updateDbUi('connected');
+      closeDbModal();
+
+      if (rows.length === 0 && residents.length > 0) {
+        const uploadNow = confirm(`Koneksi database berhasil! Tabel "${table}" masih kosong. Unggah ${residents.length} data warga saat ini ke database sekarang?`);
+        if (uploadNow) {
+          await pushAllToCloud(true);
+        }
+      } else {
+        await syncFromCloud(false);
+        alert('Database online berhasil dihubungkan!');
+      }
+    } catch (err) {
+      updateDbUi('error', 'Error Koneksi DB');
+      alert('Gagal terhubung ke database: ' + err.message + '\nPastikan URL, Key, dan SQL tabel sudah dijalankan di Supabase.');
+    }
+  }
+
+  function disconnectCloudDb() {
+    if (!confirm('Putuskan koneksi database cloud dan kembali ke mode lokal?')) return;
+    localStorage.removeItem(DB_CFG_KEY);
+    dbConfig = { url: '', key: '', table: 'warga' };
+    updateDbUi();
+    closeDbModal();
+  }
+
+  async function syncFromCloud(showAlert = false) {
+    if (!isCloudEnabled()) {
+      if (showAlert) alert('Database cloud belum diatur. Klik "Atur Database" terlebih dahulu.');
+      return;
+    }
+    updateDbUi('syncing', 'Mengambil data dari DB...');
+    try {
+      const res = await fetch(restEndpoint('?select=*&order=id.asc'), { headers: restHeaders() });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const rows = await res.json();
+      residents = rows.map(r => ({
+        id: r.id,
+        nama: (r.nama || '').toUpperCase(),
+        nik: r.nik || '',
+        hubungan: r.hubungan || '',
+        no_kk: r.no_kk || '',
+        tgl_lahir: r.tgl_lahir || '',
+        jk: r.jk || '',
+        kawin: r.kawin || '',
+        bansos: r.bansos || '',
+        keterangan: r.keterangan || 'Aktif'
+      }));
+      sortResidents();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(residents));
+      updateDbUi('connected');
+      renderList();
+      if (showAlert) alert(`Sinkronisasi selesai! ${residents.length} data dimuat dari database.`);
+    } catch (err) {
+      updateDbUi('error', 'Gagal Sinkron DB');
+      if (showAlert) alert('Gagal mengambil data dari database: ' + err.message);
+    }
+  }
+
+  async function pushAllToCloud(silent = false) {
+    if (!isCloudEnabled()) {
+      alert('Atur URL dan Key database terlebih dahulu.');
+      return;
+    }
+    updateDbUi('syncing', 'Mengunggah ke DB...');
+    try {
+      await fetch(restEndpoint('?id=gt.0'), {
+        method: 'DELETE',
+        headers: restHeaders()
+      });
+
+      const payload = residents.map(r => ({
+        nama: (r.nama || '').toUpperCase(),
+        nik: r.nik || '',
+        hubungan: r.hubungan || '',
+        no_kk: r.no_kk || '',
+        tgl_lahir: r.tgl_lahir || '',
+        jk: r.jk || '',
+        kawin: r.kawin || '',
+        bansos: r.bansos || '',
+        keterangan: r.keterangan || 'Aktif'
+      }));
+
+      const chunkSize = 100;
+      const insertedAll = [];
+      for (let i = 0; i < payload.length; i += chunkSize) {
+        const chunk = payload.slice(i, i + chunkSize);
+        const res = await fetch(restEndpoint(''), {
+          method: 'POST',
+          headers: restHeaders(),
+          body: JSON.stringify(chunk)
+        });
+        if (!res.ok) {
+          const t = await res.text();
+          throw new Error(`HTTP ${res.status}: ${t}`);
+        }
+        const inserted = await res.json();
+        insertedAll.push(...inserted);
+      }
+
+      if (insertedAll.length === residents.length) {
+        residents = residents.map((r, idx) => ({ ...r, id: insertedAll[idx]?.id ?? r.id }));
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(residents));
+      updateDbUi('connected');
+      renderList();
+      if (!silent) alert(`Berhasil mengunggah ${payload.length} data warga ke database!`);
+    } catch (err) {
+      updateDbUi('error', 'Gagal Unggah DB');
+      if (!silent) alert('Gagal mengunggah ke database: ' + err.message);
+    }
+  }
+
+  async function dbInsertResident(item) {
+    if (!isCloudEnabled()) return item;
+    updateDbUi('syncing', 'Menyimpan ke DB...');
+    try {
+      const res = await fetch(restEndpoint(''), {
+        method: 'POST',
+        headers: restHeaders(),
+        body: JSON.stringify([{
+          nama: item.nama,
+          nik: item.nik,
+          hubungan: item.hubungan,
+          no_kk: item.no_kk,
+          tgl_lahir: item.tgl_lahir,
+          jk: item.jk,
+          kawin: item.kawin,
+          bansos: item.bansos,
+          keterangan: item.keterangan
+        }])
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const created = await res.json();
+      updateDbUi('connected');
+      if (created && created[0] && created[0].id) {
+        return { ...item, id: created[0].id };
+      }
+      return item;
+    } catch (err) {
+      updateDbUi('error', 'Gagal Simpan ke DB');
+      alert('Tersimpan lokal, namun gagal kirim ke database: ' + err.message);
+      return item;
+    }
+  }
+
+  async function dbUpdateResident(item) {
+    if (!isCloudEnabled() || !item.id) return;
+    updateDbUi('syncing', 'Memperbarui DB...');
+    try {
+      const res = await fetch(restEndpoint(`?id=eq.${encodeURIComponent(item.id)}`), {
+        method: 'PATCH',
+        headers: restHeaders(),
+        body: JSON.stringify({
+          nama: item.nama,
+          nik: item.nik,
+          hubungan: item.hubungan,
+          no_kk: item.no_kk,
+          tgl_lahir: item.tgl_lahir,
+          jk: item.jk,
+          kawin: item.kawin,
+          bansos: item.bansos,
+          keterangan: item.keterangan,
+          updated_at: new Date().toISOString()
+        })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      updateDbUi('connected');
+    } catch (err) {
+      updateDbUi('error', 'Gagal Update DB');
+      alert('Tersimpan lokal, namun gagal update ke database: ' + err.message);
+    }
+  }
+
+  async function dbDeleteResident(dbId) {
+    if (!isCloudEnabled() || !dbId) return;
+    updateDbUi('syncing', 'Menghapus dari DB...');
+    try {
+      const res = await fetch(restEndpoint(`?id=eq.${encodeURIComponent(dbId)}`), {
+        method: 'DELETE',
+        headers: restHeaders()
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      updateDbUi('connected');
+    } catch (err) {
+      updateDbUi('error', 'Gagal Hapus di DB');
+      alert('Dihapus lokal, namun gagal hapus di database: ' + err.message);
+    }
+  }
+
+  function loadData() {
+    const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('siwarga_data_web_v1');
+    if (saved) {
+      try {
+        residents = JSON.parse(saved);
+      } catch (e) {
+        residents = [...INITIAL_DATA];
+      }
+    } else {
+      residents = [...INITIAL_DATA];
+    }
+    sortResidents();
+  }
+
+  function saveData() {
+    sortResidents();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(residents));
+  }
+
+  function calcAge(dobStr) {
+    if (!dobStr) return null;
+    const dob = new Date(dobStr);
+    if (isNaN(dob.getTime())) return null;
+    const today = new Date();
+    let age = today.getFullYear() - dob.getFullYear();
+    const m = today.getMonth() - dob.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+      age--;
+    }
+    return age >= 0 ? age : null;
+  }
+
+  function roleRank(role) {
+    if (role === 'Kepala Keluarga') return 1;
+    if (role === 'Istri') return 2;
+    if (role === 'Anak') return 3;
+    if (role === 'Famili Lain') return 4;
+    return 5;
+  }
+
+  function sortResidents() {
+    const mode = document.getElementById('sortOrder') ? document.getElementById('sortOrder').value : 'FAMILY';
+    residents.sort((a, b) => {
+      if (mode === 'NAME_ASC') return (a.nama || '').localeCompare(b.nama || '');
+      if (mode === 'AGE_DESC' || mode === 'AGE_ASC') {
+        const ageA = calcAge(a.tgl_lahir);
+        const ageB = calcAge(b.tgl_lahir);
+        if (ageA === null && ageB === null) return (a.nama || '').localeCompare(b.nama || '');
+        if (ageA === null) return 1;
+        if (ageB === null) return -1;
+        return mode === 'AGE_DESC' ? ageB - ageA : ageA - ageB;
+      }
+      const kkA = (a.no_kk || '').trim();
+      const kkB = (b.no_kk || '').trim();
+      const prioA = kkA.length === 16 ? 0 : (kkA.length > 0 ? 1 : 2);
+      const prioB = kkB.length === 16 ? 0 : (kkB.length > 0 ? 1 : 2);
+      if (prioA !== prioB) return prioA - prioB;
+      if (kkA !== kkB) return kkA.localeCompare(kkB);
+      const rA = roleRank(a.hubungan);
+      const rB = roleRank(b.hubungan);
+      if (rA !== rB) return rA - rB;
+      if (a.tgl_lahir && b.tgl_lahir && a.tgl_lahir !== b.tgl_lahir) {
+        return a.tgl_lahir.localeCompare(b.tgl_lahir);
+      }
+      return (a.nama || '').localeCompare(b.nama || '');
+    });
+  }
+
+  function setFilter(filterKey, btnEl) {
+    currentFilter = filterKey;
+    document.querySelectorAll('#filterChips .chip').forEach(c => c.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    renderList();
+  }
+
+  function renderStats() {
+    const total = residents.length;
+    const validKk = residents.filter(r => (r.no_kk || '').length === 16).length;
+    const validNik = residents.filter(r => (r.nik || '').length === 16).length;
+    const bansos = residents.filter(r => r.bansos && r.bansos !== 'Tidak Menerima').length;
+    const pindahMeninggal = residents.filter(r => /pindah|meninggal/i.test(r.keterangan || '')).length;
+
+    document.getElementById('statsGrid').innerHTML = `
+      <div class="stat-card">
+        <div><div class="stat-label">Total Warga</div><div class="stat-val">${total}</div><div class="stat-sub">Terdaftar</div></div>
+        <div class="stat-badge-icon" style="background:var(--brand-100);color:var(--brand-800);">W</div>
+      </div>
+      <div class="stat-card">
+        <div><div class="stat-label">No KK 16 Digit</div><div class="stat-val">${validKk}</div><div class="stat-sub">Terkelompok KK</div></div>
+        <div class="stat-badge-icon" style="background:var(--accent-blue-bg);color:var(--accent-blue);">KK</div>
+      </div>
+      <div class="stat-card">
+        <div><div class="stat-label">NIK Valid</div><div class="stat-val">${validNik}</div><div class="stat-sub">${total - validNik} perlu cek</div></div>
+        <div class="stat-badge-icon" style="background:var(--accent-emerald-bg);color:var(--accent-emerald);">✓</div>
+      </div>
+      <div class="stat-card">
+        <div><div class="stat-label">Penerima Bansos</div><div class="stat-val">${bansos}</div><div class="stat-sub">Bantuan sosial</div></div>
+        <div class="stat-badge-icon" style="background:var(--accent-purple-bg);color:var(--accent-purple);">B</div>
+      </div>
+      <div class="stat-card">
+        <div><div class="stat-label">Pindah / Wafat</div><div class="stat-val">${pindahMeninggal}</div><div class="stat-sub">Status mutasi</div></div>
+        <div class="stat-badge-icon" style="background:var(--accent-amber-bg);color:var(--accent-amber);">!</div>
+      </div>
+    `;
+  }
+
+  function getInitials(name) {
+    const parts = (name || '?').trim().split(/\s+/);
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  function renderList() {
+    renderStats();
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const filter = currentFilter;
+    const indexed = residents.map((r, idx) => ({ ...r, _idx: idx, _no: idx + 1 }));
+
+    const filtered = indexed.filter(r => {
+      const matchText = !q ||
+        (r.nama || '').toLowerCase().includes(q) ||
+        (r.nik || '').includes(q) ||
+        (r.no_kk || '').includes(q);
+      if (!matchText) return false;
+      if (filter === 'HAS_KK') return (r.no_kk || '').length > 0;
+      if (filter === 'NO_KK') return (r.no_kk || '').length === 0;
+      if (filter === 'BAD_NIK') return (r.nik || '').length !== 16;
+      if (filter === 'BANSOS') return r.bansos && r.bansos !== 'Tidak Menerima';
+      if (filter === 'PINDAH_MENINGGAL') return /pindah|meninggal/i.test(r.keterangan || '');
+      return true;
+    });
+
+    const container = document.getElementById('residentList');
+    if (filtered.length === 0) {
+      container.innerHTML = '<div class="empty-state"><strong>Data tidak ditemukan</strong><br/>Coba ubah kata kunci pencarian atau pilih filter lain.</div>';
+      return;
+    }
+
+    const groups = [];
+    const kkMap = new Map();
+    const noKkGroup = [];
+
+    filtered.forEach(r => {
+      if (r.no_kk) {
+        if (!kkMap.has(r.no_kk)) {
+          const grp = { no_kk: r.no_kk, members: [] };
+          kkMap.set(r.no_kk, grp);
+          groups.push(grp);
+        }
+        kkMap.get(r.no_kk).members.push(r);
+      } else {
+        noKkGroup.push(r);
+      }
+    });
+    if (noKkGroup.length > 0) groups.push({ no_kk: '', members: noKkGroup });
+
+    container.innerHTML = groups.map(grp => {
+      const isValidKk = grp.no_kk.length === 16;
+      const headerHtml = grp.no_kk
+        ? `<div class="family-header">
+             <div class="family-meta-left">
+               <span class="kk-tag">No. KK: <span class="mono-num">${grp.no_kk}</span></span>
+               <span class="member-count-pill">${grp.members.length} Anggota</span>
+               <span class="badge ${isValidKk ? 'b-ok' : 'b-warn'}">${isValidKk ? 'KK 16 Digit' : grp.no_kk.length + ' Digit'}</span>
+             </div>
+             <button type="button" class="btn btn-outline btn-sm" onclick="openAddModal('${grp.no_kk}')">+ Anggota KK</button>
+           </div>`
+        : `<div class="family-header">
+             <div class="family-meta-left">
+               <span class="kk-tag" style="color:var(--text-secondary);">Warga Belum Terkelompok No. KK</span>
+               <span class="member-count-pill">${grp.members.length} Orang</span>
+             </div>
+           </div>`;
+
+      const membersHtml = grp.members.map((r, mIdx) => {
+        const age = calcAge(r.tgl_lahir);
+        const ageText = age !== null ? `${age} thn` : 'Usia -';
+        const nikValid = (r.nik || '').length === 16;
+        const avClass = r.jk === 'L' ? 'av-l' : (r.jk === 'P' ? 'av-p' : 'av-u');
+        const roleClass = r.hubungan === 'Kepala Keluarga'
+          ? 'b-kk'
+          : (r.hubungan === 'Istri' ? 'b-istri' : (r.hubungan === 'Anak' ? 'b-anak' : 'b-lain'));
+        const ketClass = /meninggal/i.test(r.keterangan) ? 'b-alert' : (/pindah/i.test(r.keterangan) ? 'b-info' : 'b-ok');
+
+        return `
+          <div class="resident-row">
+            <div class="res-avatar ${avClass}">${getInitials(r.nama)}</div>
+            <div class="res-body">
+              <div class="res-top-line">
+                <span class="idx-pill">#${r._no}</span>
+                ${grp.no_kk ? `<span class="kk-seq-pill">Anggota ${mIdx + 1}</span>` : ''}
+                <span class="res-name">${r.nama}</span>
+              </div>
+              <div class="res-details">
+                NIK: <span class="mono-num">${r.nik || 'Belum diisi'}</span>
+                • Lahir: <span class="mono-num">${r.tgl_lahir || '-'}</span> (<strong>${ageText}</strong>)
+                • JK: <strong>${r.jk || '-'}</strong>
+                ${r.kawin ? ` • Status: <strong>${r.kawin}</strong>` : ''}
+              </div>
+              <div class="badge-row">
+                ${r.hubungan ? `<span class="badge ${roleClass}">${r.hubungan}</span>` : ''}
+                <span class="badge ${nikValid ? 'b-ok' : 'b-warn'}">${nikValid ? 'NIK Valid' : (r.nik ? 'NIK ' + r.nik.length + ' Digit' : 'NIK Kosong')}</span>
+                ${r.bansos && r.bansos !== 'Tidak Menerima' ? `<span class="badge b-bansos">Bansos: ${r.bansos}</span>` : ''}
+                <span class="badge ${ketClass}">${r.keterangan || 'Aktif'}</span>
+              </div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openEditModal(${r._idx})">Edit</button>
+          </div>
+        `;
+      }).join('');
+
+      return `<div class="family-card">${headerHtml}${membersHtml}</div>`;
+    }).join('');
+  }
+
+  function openAddModal(prefillKk) {
+    document.getElementById('modalTitle').innerText = prefillKk ? 'Tambah Anggota Keluarga' : 'Tambah Warga Baru';
+    document.getElementById('editIndex').value = '-1';
+    document.getElementById('editDbId').value = '';
+    document.getElementById('fNama').value = '';
+    document.getElementById('fNik').value = '';
+    document.getElementById('fNoKk').value = prefillKk || '';
+    document.getElementById('fHubungan').value = prefillKk ? 'Anak' : '';
+    document.getElementById('fJk').value = '';
+    document.getElementById('fTglLahir').value = '';
+    document.getElementById('fUsiaPreview').value = '-';
+    document.getElementById('fKawin').value = '';
+    document.getElementById('fBansos').value = '';
+    document.getElementById('fKeterangan').value = 'Aktif';
+    document.getElementById('btnDelete').style.display = 'none';
+    document.getElementById('formModal').classList.add('open');
+  }
+
+  function openEditModal(idx) {
+    const r = residents[idx];
+    document.getElementById('modalTitle').innerText = 'Edit Data Warga';
+    document.getElementById('editIndex').value = idx;
+    document.getElementById('editDbId').value = r.id || '';
+    document.getElementById('fNama').value = r.nama || '';
+    document.getElementById('fNik').value = r.nik || '';
+    document.getElementById('fNoKk').value = r.no_kk || '';
+    document.getElementById('fHubungan').value = r.hubungan || '';
+    document.getElementById('fJk').value = r.jk || '';
+    document.getElementById('fTglLahir').value = r.tgl_lahir || '';
+    updateAgePreview();
+    document.getElementById('fKawin').value = r.kawin || '';
+    document.getElementById('fBansos').value = r.bansos || '';
+    document.getElementById('fKeterangan').value = r.keterangan || 'Aktif';
+    document.getElementById('btnDelete').style.display = 'inline-flex';
+    document.getElementById('formModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('formModal').classList.remove('open');
+  }
+
+  function updateAgePreview() {
+    const dob = document.getElementById('fTglLahir').value;
+    const age = calcAge(dob);
+    document.getElementById('fUsiaPreview').value = age !== null ? `${age} Tahun` : '-';
+  }
+
+  function autoFillFromNik() {
+    const nik = document.getElementById('fNik').value.replace(/\D/g, '');
+    document.getElementById('fNik').value = nik;
+    const hint = document.getElementById('nikHint');
+    if (nik.length === 16) {
+      hint.innerText = '✓ 16 digit lengkap';
+      hint.style.color = '#059669';
+      const dd = parseInt(nik.substring(6, 8), 10);
+      if (!document.getElementById('fJk').value && dd >= 1 && dd <= 71) {
+        document.getElementById('fJk').value = dd > 40 ? 'P' : 'L';
+      }
+    } else {
+      hint.innerText = `${nik.length} / 16 digit`;
+      hint.style.color = '#d97706';
+    }
+  }
+
+  async function saveResident() {
+    const nama = document.getElementById('fNama').value.trim().toUpperCase();
+    if (!nama) {
+      alert('Nama lengkap wajib diisi!');
+      return;
+    }
+    const idx = parseInt(document.getElementById('editIndex').value, 10);
+    const dbIdVal = document.getElementById('editDbId').value;
+
+    let item = {
+      id: dbIdVal ? Number(dbIdVal) || dbIdVal : undefined,
+      nama: nama,
+      nik: document.getElementById('fNik').value.replace(/\D/g, ''),
+      no_kk: document.getElementById('fNoKk').value.replace(/\D/g, ''),
+      hubungan: document.getElementById('fHubungan').value,
+      jk: document.getElementById('fJk').value,
+      tgl_lahir: document.getElementById('fTglLahir').value,
+      kawin: document.getElementById('fKawin').value,
+      bansos: document.getElementById('fBansos').value,
+      keterangan: document.getElementById('fKeterangan').value.trim() || 'Aktif'
+    };
+
+    if (idx >= 0) {
+      residents[idx] = item;
+      saveData();
+      await dbUpdateResident(item);
+    } else {
+      item = await dbInsertResident(item);
+      residents.push(item);
+      saveData();
+    }
+
+    closeModal();
+    renderList();
+  }
+
+  async function deleteResident() {
+    const idx = parseInt(document.getElementById('editIndex').value, 10);
+    if (idx >= 0 && confirm(`Hapus data warga "${residents[idx].nama}"?`)) {
+      const removed = residents[idx];
+      residents.splice(idx, 1);
+      saveData();
+      await dbDeleteResident(removed.id);
+      closeModal();
+      renderList();
+    }
+  }
+
+  async function resetDefaultData() {
+    if (confirm('Kembalikan data ke kondisi awal?')) {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem('siwarga_data_web_v1');
+      loadData();
+      if (isCloudEnabled() && confirm('Perbarui juga isi tabel di database cloud sesuai data awal ini?')) {
+        await pushAllToCloud(false);
+      } else {
+        renderList();
+      }
+    }
+  }
+
+  function triggerImportExcel() {
+    document.getElementById('importExcelInput').click();
+  }
+
+  function excelDateToISO(val) {
+    if (!val && val !== 0) return '';
+    if (typeof val === 'number') {
+      const parsed = XLSX.SSF.parse_date_code(val);
+      if (parsed && parsed.y && parsed.m && parsed.d) {
+        const mm = String(parsed.m).padStart(2, '0');
+        const dd = String(parsed.d).padStart(2, '0');
+        return `${parsed.y}-${mm}-${dd}`;
+      }
+    }
+    const str = String(val).trim().split(' ')[0];
+    if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+    const dmy = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+    if (dmy) {
+      return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+    }
+    return str;
+  }
+
+  function handleImportExcel(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async function(e) {
+      try {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: 'array' });
+        const sheetName = workbook.SheetNames.includes('Data Warga') ? 'Data Warga' : workbook.SheetNames[0];
+        const sheet = workbook.Sheets[sheetName];
+
+        const aoa = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+        let headerRowIdx = 0;
+        for (let i = 0; i < Math.min(aoa.length, 10); i++) {
+          const rowUpper = aoa[i].map(c => String(c).trim().toUpperCase());
+          if (rowUpper.includes('NAMA') || rowUpper.includes('NIK')) {
+            headerRowIdx = i;
+            break;
+          }
+        }
+
+        const headers = aoa[headerRowIdx].map(h => String(h).trim().toUpperCase());
+        const findCol = (...candidates) => {
+          for (const cand of candidates) {
+            const idx = headers.indexOf(cand.toUpperCase());
+            if (idx !== -1) return idx;
+          }
+          return -1;
+        };
+
+        const idxNama = findCol('NAMA', 'NAMA LENGKAP');
+        const idxNik = findCol('NIK');
+        const idxHub = findCol('HUBUNGAN KELUARGA', 'HUBUNGAN', 'SHDK');
+        const idxKk = findCol('NO KK', 'NOMOR KK', 'KK');
+        const idxDob = findCol('TANGGAL LAHIR', 'TGL LAHIR');
+        const idxJk = findCol('JENIS KELAMIN', 'JK');
+        const idxKawin = findCol('STATUS PERKAWINAN', 'STATUS KAWIN');
+        const idxBansos = findCol('PENERIMA BANSOS', 'BANSOS');
+        const idxKet = findCol('KETERANGAN', 'STATUS');
+
+        if (idxNama === -1) {
+          alert('Kolom "NAMA" tidak ditemukan di dalam file Excel ini.');
+          event.target.value = '';
+          return;
+        }
+
+        const imported = [];
+        for (let r = headerRowIdx + 1; r < aoa.length; r++) {
+          const row = aoa[r];
+          const nama = String(row[idxNama] || '').trim().toUpperCase();
+          if (!nama) continue;
+
+          const nikRaw = idxNik !== -1 ? String(row[idxNik] || '').replace(/\D/g, '') : '';
+          const kkRaw = idxKk !== -1 ? String(row[idxKk] || '').replace(/\D/g, '') : '';
+          let jkRaw = idxJk !== -1 ? String(row[idxJk] || '').trim().toUpperCase() : '';
+          if (jkRaw.startsWith('L')) jkRaw = 'L';
+          else if (jkRaw.startsWith('P')) jkRaw = 'P';
+          else if (nikRaw.length === 16) {
+            const dd = parseInt(nikRaw.substring(6, 8), 10);
+            if (dd >= 1 && dd <= 71) jkRaw = dd > 40 ? 'P' : 'L';
+          }
+
+          imported.push({
+            nama: nama,
+            nik: nikRaw,
+            hubungan: idxHub !== -1 ? String(row[idxHub] || '').trim() : '',
+            no_kk: kkRaw,
+            tgl_lahir: idxDob !== -1 ? excelDateToISO(row[idxDob]) : '',
+            jk: jkRaw,
+            kawin: idxKawin !== -1 ? String(row[idxKawin] || '').trim() : '',
+            bansos: idxBansos !== -1 ? String(row[idxBansos] || '').trim() : '',
+            keterangan: (idxKet !== -1 && String(row[idxKet] || '').trim()) ? String(row[idxKet]).trim() : 'Aktif'
+          });
+        }
+
+        if (imported.length === 0) {
+          alert('Tidak ada baris data warga yang terbaca dari file Excel.');
+          event.target.value = '';
+          return;
+        }
+
+        const replaceAll = confirm(
+          `Berhasil membaca ${imported.length} data warga dari "${file.name}".\n\n` +
+          `• Tekan OK untuk MENGGANTI seluruh daftar saat ini dengan data dari file Excel tersebut.\n` +
+          `• Tekan Batal (Cancel) untuk MENGGABUNGKAN (menambahkan) ke daftar yang sudah ada.`
+        );
+
+        if (replaceAll) {
+          residents = imported;
+        } else {
+          residents = residents.concat(imported);
+        }
+
+        saveData();
+        if (isCloudEnabled()) {
+          await pushAllToCloud(true);
+        }
+        renderList();
+        alert(`Selesai! Total data warga sekarang: ${residents.length} orang.`);
+      } catch (err) {
+        alert('Gagal membaca file Excel: ' + err.message);
+      }
+      event.target.value = '';
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function exportToExcel() {
+    const kkCounter = {};
+    const rows = residents.map((r, i) => {
+      let urutKk = '';
+      if (r.no_kk) {
+        kkCounter[r.no_kk] = (kkCounter[r.no_kk] || 0) + 1;
+        urutKk = kkCounter[r.no_kk];
+      }
+      const age = calcAge(r.tgl_lahir);
+      return {
+        'No': i + 1,
+        'Urut KK': urutKk,
+        'NAMA': r.nama,
+        'NIK': r.nik,
+        'Hubungan Keluarga': r.hubungan,
+        'No KK': r.no_kk,
+        'Tanggal Lahir': r.tgl_lahir,
+        'Usia (Tahun)': age !== null ? age : '',
+        'Jenis Kelamin': r.jk,
+        'Status Perkawinan': r.kawin,
+        'Penerima Bansos': r.bansos,
+        'Keterangan': r.keterangan
+      };
+    });
+
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Data Warga');
+    XLSX.writeFile(wb, 'siwarga-data-terbaru.xlsx');
+  }
+
+  loadData();
+  loadDbConfig();
+  renderList();
+  if (isCloudEnabled()) {
+    syncFromCloud(false);
+  }
+</script>
+</body>
+</html>
